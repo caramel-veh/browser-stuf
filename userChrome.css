@@ -1,0 +1,349 @@
+/* ==========================================================================
+   userChrome.css — Clean & Sorted Layout
+   Based on MrOtherGuy's firefox-csshacks (MPL-2.0)
+   ========================================================================== */
+
+:root {
+  /* Corner rounding */
+  --uc-ui-shared-border-radius: 6px;
+  --tab-border-radius: var(--uc-ui-shared-border-radius) !important;
+  --urlbar-border-radius: var(--uc-ui-shared-border-radius) !important;
+  --urlbar-inner-border-radius: calc(var(--uc-ui-shared-border-radius) - 2px) !important;
+  --input-search-border-radius: var(--uc-ui-shared-border-radius) !important;
+  --button-border-radius: var(--uc-ui-shared-border-radius) !important;
+  --panel-border-radius: var(--uc-ui-shared-border-radius) !important;
+  --panel-menuitem-border-radius: calc(var(--uc-ui-shared-border-radius) - 2px) !important;
+  --promo-border-radius: var(--uc-ui-shared-border-radius) !important;
+
+  /* Toolbar & popup panel width */
+  --uc-toolbar-panel-width: 440px;
+  --uc-urlbar-bg: #2d2c2c;
+}
+
+/* ==========================================================================
+1. Rounding & Surface Polish
+   ========================================================================== */
+
+.urlbar,
+.urlbar-background {
+  background-color: var(--uc-urlbar-bg);
+  border-radius: var(--urlbar-border-radius) !important;
+}
+
+.urlbar moz-button {
+  --button-border-radius: calc(var(--urlbar-border-radius) - 2px);
+}
+
+moz-card {
+  --card-border-radius: var(--uc-ui-shared-border-radius);
+}
+
+sidebar-tab-row,
+.fxview-tab-row-main {
+  border-radius: var(--tab-border-radius) !important;
+}
+
+.findbar-closebutton,
+.findbar-textbox {
+  border-radius: var(--input-search-border-radius) !important;
+}
+
+/* ==========================================================================
+2. Toolbar & Wider Toolbar Panel
+   ========================================================================== */
+
+.titlebar-spacer[type="pre-tabs"],
+.titlebar-spacer[type="post-tabs"],
+toolbarspring {
+  display: none !important;
+}
+
+/* Widen overflow toolbar button popup & subviews */
+#widget-overflow panelview,
+#widget-overflow-mainView,
+#widget-overflow-fixed-list,
+#widget-overflow-mainView ~ panelview {
+  width: var(--uc-toolbar-panel-width) !important;
+  min-width: var(--uc-toolbar-panel-width) !important;
+  max-width: var(--uc-toolbar-panel-width) !important;
+}
+
+/* Widen main app menu & subviews */
+#appMenu-popup panelview,
+#appMenu-multiView .panel-subview-body {
+  min-width: var(--uc-toolbar-panel-width) !important;
+  max-width: var(--uc-toolbar-panel-width) !important;
+}
+
+/* ==========================================================================
+3. Hide Top Tabs Toolbar (Vertical Tabs / Compact Top)
+   ========================================================================== */
+
+@media -moz-pref("sidebar.verticalTabs") {
+  #sidebar-launcher-splitter,
+  #vertical-tabs,
+  #sidebar-tools-and-extensions-splitter,
+  #sidebar-main {
+    visibility: collapse;
+  }
+
+  #sidebar-container[sidebar-launcher-expanded] {
+    width: unset !important;
+    --uc-flex-direction: column;
+  }
+
+  .tools-and-extensions[orientation="horizontal"],
+  :where(#sidebar-tools-and-extensions-splitter) + .buttons-wrapper {
+    flex-direction: var(--uc-flex-direction, revert-rule) !important;
+  }
+
+  #sidebar-container:not([sidebar-launcher-expanded]) {
+    visibility: collapse;
+  }
+}
+
+@media -moz-pref("userchrome.force-window-controls-on-left.enabled") {
+  #nav-bar > .titlebar-buttonbox-container {
+    order: -1 !important;
+    > .titlebar-buttonbox {
+      flex-direction: row-reverse;
+    }
+  }
+}
+
+@media not -moz-pref("sidebar.verticalTabs") {
+  #TabsToolbar:not([customizing]) {
+    visibility: collapse;
+  }
+
+  :root[sizemode="fullscreen"] #nav-bar > .titlebar-buttonbox-container {
+    display: flex !important;
+  }
+
+  :root[customtitlebar] #toolbar-menubar:is([autohide=""], [autohide="true"]) ~ #nav-bar {
+    > .titlebar-buttonbox-container {
+      display: flex !important;
+    }
+
+    :root[sizemode="normal"] & {
+      > .titlebar-spacer {
+        display: flex !important;
+      }
+    }
+
+    :root[sizemode="maximized"] & {
+      > .titlebar-spacer[type="post-tabs"] {
+        display: flex !important;
+      }
+
+      @media -moz-pref("userchrome.force-window-controls-on-left.enabled"),
+        (-moz-gtk-csd-reversed-placement),
+        (-moz-platform: macos) {
+        > .titlebar-spacer[type="post-tabs"] {
+          display: none !important;
+        }
+
+        > .titlebar-spacer[type="pre-tabs"] {
+          display: flex !important;
+        }
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+4. Autohide Sidebar
+   ========================================================================== */
+
+:where(#main-window) #browser {
+  --uc-sidebar-width: 40px;
+  --uc-sidebar-hover-width: 310px;
+  --uc-autohide-sidebar-open-delay: 250ms;  /* Delay before opening on hover */
+  --uc-autohide-sidebar-close-delay: 75ms; /* Longer delay so tab dragging/grouping doesn't snap shut */
+  --uc-autohide-transition-duration: 115ms;
+  --uc-autohide-transition-type: linear;
+  --browser-area-z-index-sidebar: 3;
+}
+
+#main-window[sizemode="fullscreen"] #browser {
+  --uc-sidebar-width: 1px;
+}
+
+#sidebar-box {
+  position: relative;
+  min-width: var(--uc-sidebar-width) !important;
+  width: var(--uc-sidebar-width) !important;
+  max-width: var(--uc-sidebar-width) !important;
+  z-index: var(--browser-area-z-index-sidebar, 3);
+  background-color: inherit;
+  direction: ltr;
+
+  &:is([positionend], [sidebar-positionend]):not(:-moz-locale-dir(rtl)) {
+    direction: rtl;
+  }
+}
+
+#sidebar-panel-header,
+.sidebar-browser-stack {
+  background: inherit;
+}
+
+#sidebar-splitter {
+  display: none;
+}
+
+#sidebar-header {
+  overflow: hidden;
+  color: var(--chrome-color, inherit) !important;
+  padding-inline: 0 !important;
+}
+
+#sidebar-header::before,
+#sidebar-header::after {
+  content: "";
+  display: flex;
+  padding-left: 8px;
+}
+
+#sidebar-panel-header {
+  box-sizing: border-box;
+  padding-inline: 0 !important;
+  overflow: hidden;
+  display: none !important;
+}
+
+.sidebar-panel-heading {
+  padding-inline: var(--space-large);
+}
+
+#sidebar-panel-header,
+#sidebar-header,
+#sidebar {
+  transition: min-width var(--uc-autohide-transition-duration) var(--uc-autohide-transition-type) var(--uc-autohide-sidebar-close-delay) !important;
+  min-width: var(--uc-sidebar-width) !important;
+  will-change: min-width;
+  direction: ltr;
+
+  &:-moz-locale-dir(rtl) {
+    direction: rtl;
+  }
+}
+
+#sidebar-panel-header:hover + .sidebar-browser-stack > #sidebar,
+#sidebar-box:hover > #sidebar-panel-header,
+#sidebar-box:hover > #sidebar,
+#sidebar-box:hover > .sidebar-browser-stack > #sidebar,
+#sidebar-container:hover ~ #sidebar-box > #sidebar-panel-header,
+#sidebar-container:hover ~ #sidebar-box > .sidebar-browser-stack > #sidebar,
+#sidebar-box:-moz-drag-over > #sidebar,
+#sidebar-box:-moz-drag-over > .sidebar-browser-stack > #sidebar,
+#sidebar:-moz-drag-over {
+  min-width: var(--uc-sidebar-hover-width) !important;
+  transition-delay: var(--uc-autohide-sidebar-open-delay) !important;
+}
+
+.sidebar-panel {
+  background-color: transparent !important;
+  color: var(--newtab-text-primary-color) !important;
+}
+
+.sidebar-panel #search-box {
+  -moz-appearance: none !important;
+  background-color: rgba(249, 249, 250, 0.1) !important;
+  color: inherit !important;
+}
+
+/* Sidebar divider & background */
+#sidebar-panel-header,
+#sidebar,
+#sidebar-header {
+  background-color: inherit !important;
+  border-inline: 1px solid var(--chrome-content-separator-color);
+  border-inline-width: 0px 1px;
+}
+
+#sidebar-box:not([positionend], [sidebar-positionend]) > :-moz-locale-dir(rtl),
+#sidebar-box:is([positionend], [sidebar-positionend]) > * {
+  border-inline-width: 1px 0px;
+}
+
+@media -moz-pref("sidebar.revamp") {
+  #sidebar,
+  #sidebar-header,
+  #sidebar-panel-header {
+    border-style: none;
+  }
+
+  #sidebar-box {
+    padding: 0 !important;
+  }
+}
+
+/* Shift status panel when sidebar expands on the left */
+#sidebar-box:not([positionend], [sidebar-positionend]):hover ~ #appcontent #statuspanel {
+  inset-inline: auto 0px !important;
+}
+
+#sidebar-box:not([positionend], [sidebar-positionend]):hover ~ #appcontent #statuspanel-label {
+  margin-inline: 0px !important;
+  border-left-style: solid !important;
+}
+
+@media -moz-pref("userchrome.autohide-sidebar.static-layout.enabled") {
+  #sidebar-box {
+    min-width: var(--uc-sidebar-width) !important;
+    contain: size;
+    box-shadow: var(--content-area-shadow);
+  }
+
+  #sidebar {
+    min-width: var(--uc-sidebar-hover-width) !important;
+  }
+
+  .sidebar-browser-stack {
+    overflow: hidden;
+    width: 100%;
+    transition: width var(--uc-autohide-transition-duration) var(--uc-autohide-transition-type) var(--uc-autohide-sidebar-close-delay);
+    direction: ltr;
+
+    #sidebar-panel-header:hover + &,
+    #sidebar-container:hover ~ #sidebar-box > &,
+    &:hover {
+      transition-delay: var(--uc-autohide-sidebar-open-delay);
+      width: var(--uc-sidebar-hover-width);
+    }
+
+    &:-moz-locale-dir(rtl) {
+      transition-property: transform, width !important;
+    }
+  }
+
+  #sidebar-box[sidebar-positionend]:hover :is(#sidebar-header, #sidebar):-moz-locale-dir(ltr) {
+    transform: translateX(0);
+    transition-delay: var(--uc-autohide-sidebar-open-delay) !important;
+  }
+
+  #sidebar-box:not([sidebar-positionend]):hover .sidebar-browser-stack:-moz-locale-dir(rtl) {
+    transform: translateX(calc(-1 * var(--uc-sidebar-hover-width) + var(--uc-sidebar-width)));
+  }
+
+  #sidebar-box[sidebar-positionend]:hover > .sidebar-browser-stack:-moz-locale-dir(rtl) {
+    transform: translateX(calc(var(--uc-sidebar-hover-width) - var(--uc-sidebar-width)));
+    transition-delay: var(--uc-autohide-sidebar-open-delay) !important;
+  }
+}
+
+@media -moz-pref("userchrome.autohide-sidebar.hide-main-sidebar") {
+  :is(#sidebar-main, #sidebar-container)[sidebar-panel-open] {
+    contain: strict;
+  }
+}
+
+#sidebar-box:hover {
+  min-width: var(--sidebar-visible-width) !important;
+  width: var(--sidebar-visible-width) !important;
+  transition-delay: 0ms !important;
+
+.menupopup {
+  background-color: lightblue;
+}
