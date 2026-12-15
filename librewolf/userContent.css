@@ -1,0 +1,40 @@
+@-moz-document url("about:home"), url("about:newtab") {
+  /* 1. Custom background image or solid color */
+  body {
+    background-color: #18181b !important;
+    background-image: url("wallpaper.jpg") !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+
+  /* 2. Search bar border radius */
+  .search-handoff-button,
+  .search-button,
+  content-search-handoff-ui {
+    border-radius: 12px !important;
+    --content-search-handoff-ui-border-radius: 12px !important;
+  }
+
+  /* 3. Customize shortcut tiles */
+  .top-site-outer .tile {
+    background-color: rgba(30, 30, 36, 0.75) !important;
+    backdrop-filter: blur(8px) !important;
+    border-radius: 6px !important;
+  }
+
+  .top-site-outer .title {
+    color: #f4f4f5 !important;
+  }
+
+  /* 4. Custom search bar text */
+  .search-handoff-button .fake-textbox {
+    font-size: 0 !important;
+  }
+
+  .search-handoff-button .fake-textbox::after {
+    content: "studying or tweaking?" !important;
+    font-size: 15px !important;
+    color: #fffefe !important;
+  }
+}
