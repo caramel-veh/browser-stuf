@@ -1,0 +1,138 @@
+/* Basisvariabelen en algemene styling */
+#root.root {
+  --tabs-height: 36px;
+  --tabs-inner-gap: 8px;
+  --tabs-margin: 4px;
+  --tabs-font: 16px sans-serif;
+  --tabs-count-font: 10px sans-serif;
+  --general-margin: 4px;
+  --general-border-radius: 0px;
+}
+
+#root {
+  --bookmarks-bookmark-font: .875rem Segoe UI;
+  --bookmarks-folder-font: 10pt Segoe UI;
+}
+
+#root[data-act-el-color-scheme="dark"] {
+  --active-el-shadow: none;
+}
+
+/* Navigatiebalk en actieve tab-randen */
+.Tab[data-active="true"] .body {
+  border: 0px solid #ef944dff !important;
+  border-radius: 6px;
+}
+
+.NavigationBar .main-items .nav-item[data-class="panel"] .name-box {
+  border-width: 2px !important;
+}
+
+.NavigationBar .nav-item[data-active="true"] {
+  border: 1px solid #ef944dff !important;
+}
+
+/* Layout, marges en achtergrondlaag van tabs */
+.Tab {
+  margin: 0 4px;
+  width: unset;
+}
+
+.Tab .lvl-wrapper:after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  width: 100%;
+  height: calc(100% - 5px);
+  border-radius: 6px;
+  z-index: -1;
+}
+
+/* Reset en hertoepassen van tab-achtergronden */
+.Tab:hover,
+.Tab:active,
+.Tab[data-active],
+.Tab[data-active]:active,
+.Tab[data-selected],
+.Tab[data-selected]:hover,
+.Tab[data-selected]:active {
+  background: transparent;
+}
+
+.Tab:hover .lvl-wrapper:after {
+  background-color: var(--tabs-bg-hover);
+}
+
+.Tab:active .lvl-wrapper:after,
+.Tab[data-active]:active .lvl-wrapper:after {
+  background-color: var(--tabs-bg-active);
+}
+
+.Tab[data-active] .lvl-wrapper:after {
+  background-color: var(--tabs-activated-bg);
+}
+
+.Tab[data-selected] .lvl-wrapper:after {
+  background-color: var(--tabs-selected-bg);
+}
+
+/* Favicons en tekstuitlijning */
+.Tab .fav {
+  width: 18px;
+  height: 18px;
+  margin-left: 10px;
+}
+
+.Tab .placeholder > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.Tab .fav,
+.Tab .placeholder,
+.Tab .t-box {
+  margin-bottom: -2px;
+}
+
+/* Aanpassingen op basis van zijbalkbreedte */
+@media screen and (max-width: 49px) {
+  #root {
+    --tabs-indent: unset;
+  }
+
+  .ScrollBox > .scroll-container {
+    overflow: hidden;
+  }
+
+  .Tab .audio {
+    left: 10px;
+    transform: translateY(4px) scale(.80);
+    z-index: 99 !important;
+  }
+
+  .Tab .title {
+    visibility: collapse;
+  }
+}
+
+@media screen and (min-width: 49px) {
+  .Tab .audio {
+    left: 28px;
+  }
+}
+
+/* Licht thema */
+@media (prefers-color-scheme: light) {
+  #root {
+    --tabs-activated-bg: white !important;
+    --tabs-bg-active: var(--tabs-activated-bg) !important;
+    --tabs-selected-fg: var(--tabs-activated-fg) !important;
+    --tabs-selected-bg: var(--tabs-activated-bg) !important;
+    --bg: #f0f0f0 !important;
+  }
+
+  .Tab[data-selected] .lvl-wrapper:after,
+  .Tab[data-active] .lvl-wrapper:after {
+    box-shadow: 0 0 1px rgba(128, 128, 142, 0.9), 0 0 4px rgba(128, 128, 142, 0.5);
+  }
+}
