@@ -1,6 +1,5 @@
-# browser-stuf
-My config for my browser
-
-mostly build with gemini ai :(
-
-probably gonna redo this
+credits
+- MrOtherGuy
+- dacctal
+- random reddit guy
+- Gemini/me
